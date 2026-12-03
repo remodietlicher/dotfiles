@@ -23,18 +23,23 @@ return {
         fields = { "hash", "timestamp", "author", "branch_name", "tag" },
       },
       hooks = {
-        -- <CR> on a commit: compare it to the checked-out HEAD via the merge-base
-        -- (the `...` GitHub-style PR diff). Flow: check out the PR branch, find
-        -- the target branch's commit in the graph, <CR> -> see exactly what the
-        -- PR changes relative to that target. (Swap "..." for ".." if you ever
-        -- want a literal two-tree diff instead of the merge-base one.)
+        -- <CR> on a commit: compare its merge-base with HEAD to the working copy
+        -- (the GitHub-style PR diff, plus uncommitted changes). The right side is
+        -- the real file, so it's editable. Flow: check out the PR branch, find
+        -- the target branch's commit in the graph, <CR> -> see and edit what the
+        -- PR changes relative to that target.
         --
         -- The range is *exclusive* of the selected commit: for an ancestor of
         -- HEAD the merge-base is the commit itself, so the diff shows only what
         -- landed after it. Use the visual-select hook below to see a commit's
         -- own changes.
         on_select_commit = function(commit)
-          vim.cmd("DiffviewOpen " .. commit.hash .. "...HEAD")
+          local base = vim.trim(vim.fn.system({ "git", "merge-base", commit.hash, "HEAD" }))
+          if vim.v.shell_error ~= 0 then
+            vim.notify("git merge-base failed:\n" .. base, vim.log.levels.ERROR)
+            return
+          end
+          vim.cmd("DiffviewOpen " .. base)
         end,
         -- Visual-select commits then <CR>: diff across the selection. Select a
         -- single commit this way to inspect just that commit's own changes.

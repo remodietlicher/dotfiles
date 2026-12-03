@@ -13,6 +13,12 @@ this repo are live (after reloading the relevant app):
 | `opencode/opencode.json` | `~/.config/opencode/opencode.json` | opencode |
 | `herdr/config.toml` | `~/.config/herdr/config.toml` | herdr (tmux alternative, mirrors `tmux.conf`) |
 | `zsh/zshrc`      | *sourced* from `~/.zshrc` (see below) | zsh |
+| `k9s/`           | not linked: `K9S_CONFIG_DIR` in `zsh/zshrc` points here | k9s |
+
+k9s writes its own state into `k9s/` (per-context files under `clusters/`,
+named after clusters and contexts). `k9s/.gitignore` keeps that out, and k9s may
+also rewrite `k9s/config.yaml` with all its defaults filled in, so check
+`git diff k9s/` before committing.
 
 ## This repo is public
 

@@ -1,0 +1,6 @@
+aliases:
+  # Dagster's pods (run and step workers carry this label), shown with the
+  # dagster view from views.yaml.
+  dagster: v1/pods app.kubernetes.io/part-of=dagster
+  # Deployments, shown with the rollouts view from views.yaml.
+  rollouts: apps/v1/deployments

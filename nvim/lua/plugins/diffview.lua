@@ -52,6 +52,47 @@ return {
         end,
         desc = "Diffview: vs ref (prompt)",
       },
+      {
+        "<leader>gvc",
+        function()
+          local function hash_of(selected)
+            return selected and selected[1] and selected[1]:match("^(%x+)")
+          end
+          require("fzf-lua").fzf_exec(
+            [[git log --all --color=always --date=short --format='%C(yellow)%h%C(reset) %C(green)%ad%C(reset)%C(auto)%d%C(reset) %s %C(blue)%an%C(reset)']],
+            {
+              prompt = "Commit> ",
+              fzf_opts = {
+                ["--ansi"] = true,
+                ["--no-sort"] = true,
+                ["--header"] = "enter: commit vs working copy | ctrl-b: merge-base with HEAD vs working copy",
+              },
+              preview = "git show --stat --color=always {1}",
+              actions = {
+                ["default"] = function(selected)
+                  local hash = hash_of(selected)
+                  if hash then
+                    vim.cmd("DiffviewOpen " .. hash)
+                  end
+                end,
+                ["ctrl-b"] = function(selected)
+                  local hash = hash_of(selected)
+                  if not hash then
+                    return
+                  end
+                  local base = vim.trim(vim.fn.system({ "git", "merge-base", hash, "HEAD" }))
+                  if vim.v.shell_error ~= 0 then
+                    vim.notify("git merge-base failed:\n" .. base, vim.log.levels.ERROR)
+                    return
+                  end
+                  vim.cmd("DiffviewOpen " .. base)
+                end,
+              },
+            }
+          )
+        end,
+        desc = "Diffview: pick commit vs working copy",
+      },
       -- History of the current file
       { "<leader>gvf", "<cmd>DiffviewFileHistory %<cr>", desc = "Diffview: file history" },
       -- History of the whole repo

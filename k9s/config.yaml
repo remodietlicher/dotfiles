@@ -1,0 +1,5 @@
+k9s:
+  ui:
+    # Name of a file in skins/, without .yaml. The -transparent variant uses
+    # the terminal's background, so it follows Ghostty's Catppuccin Mocha.
+    skin: catppuccin-mocha-transparent

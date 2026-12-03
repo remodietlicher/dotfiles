@@ -1,0 +1,45 @@
+views:
+  # The `dagster` alias (aliases.yaml): only Dagster's pods, with the job each
+  # one runs and its load, biggest memory first. Open with `:dagster`, or start k9s on
+  # it with `k9s -n <namespace> -c dagster`. Plain `:pods` keeps the default
+  # view. Sort by NODE (Shift-O) to group pods per node. OP is set on step pods
+  # (the k8s executor's), empty on run workers. Ctrl-W adds the run id.
+  # CPU/RL and MEM/RL are wide-only in k9s by default; |S shows them always.
+  dagster:
+    sortColumn: MEM:desc
+    columns:
+      - JOB:.metadata.labels.dagster/job
+      - OP:.metadata.labels.dagster/op
+      - 'RUN:.metadata.labels.dagster/run-id|W'
+      - STATUS
+      - NODE
+      - CPU
+      - CPU/RL|S
+      - '%CPU/L'
+      - MEM
+      - MEM/RL|S
+      - '%MEM/L'
+      - AGE
+
+  # The `rollouts` alias: deployments with how far their rollout is, to watch
+  # an apply land (`k9s -n <namespace> -c rollouts`). ROLLOUT is the reason
+  # on the Progressing condition:
+  #   ReplicaSetUpdated         rolling out
+  #   NewReplicaSetAvailable    done
+  #   ProgressDeadlineExceeded  stuck (see the pods' events)
+  # GEN/SEEN: spec generation vs. the one the controller has acted on; SEEN
+  # lagging behind means the apply hasn't been picked up yet. CHANGED: time
+  # since the rollout last made progress; sorted by it, latest change first.
+  rollouts:
+    sortColumn: CHANGED:asc
+    columns:
+      - NAME
+      - READY
+      - UP-TO-DATE
+      - AVAILABLE
+      - 'ROLLOUT:.status.conditions[?(@.type=="Progressing")].reason'
+      - 'CHANGED:.status.conditions[?(@.type=="Progressing")].lastUpdateTime|T'
+      - GEN:.metadata.generation|R
+      - SEEN:.status.observedGeneration|R
+      - 'IMAGE:.spec.template.spec.containers[*].image'
+      - AGE

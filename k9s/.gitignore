@@ -1,0 +1,6 @@
+# K9S_CONFIG_DIR points here, so k9s also writes its state into this folder.
+# clusters/ holds per-context files named after clusters and contexts; this
+# repo is public, so none of it gets committed.
+clusters/
+screen-dumps/
+benchmarks/

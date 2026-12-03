@@ -31,13 +31,19 @@ export FZF_CTRL_T_COMMAND='fd --hidden=false --exclude Library'
 # One kubeconfig per cluster in ~/.kube/configs/, joined into KUBECONFIG so
 # kubectl, kubectx and kubens see all contexts. ~/.kube/config goes first: it
 # holds current-context, and `kubectl config use-context` writes to the first
-# file. Left alone if KUBECONFIG is already set, so a shell started with a
-# restricted config (e.g. Claude Code's) keeps it.
+# file. Rebuilt when KUBECONFIG is unset or still the value set here (exec zsh,
+# new tmux panes); left alone if something else set it, so a shell started with
+# a restricted config (e.g. Claude Code's) keeps it.
 () {
-  [[ -n $KUBECONFIG ]] && return
+  [[ -n $KUBECONFIG && $KUBECONFIG != $_KUBECONFIG_AUTO ]] && return
   local files=($HOME/.kube/config(N.) $HOME/.kube/configs/*(N.))
-  (( $#files )) && export KUBECONFIG=${(j.:.)files}
+  (( $#files )) && export KUBECONFIG=${(j.:.)files} _KUBECONFIG_AUTO=${(j.:.)files}
 }
+
+# k9s reads its config, skins, aliases, plugins and hotkeys from k9s/ in this
+# repo instead of ~/Library/Application Support/k9s. Its per-cluster state
+# (clusters/) lands there too and is git-ignored.
+export K9S_CONFIG_DIR=~/code/dotfiles/k9s
 
 # ---------------------------------------------------------------------------
 # GitHub Actions
