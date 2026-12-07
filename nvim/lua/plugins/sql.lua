@@ -103,9 +103,9 @@ return {
   },
 
   -- Table/column/keyword completion in SQL buffers. per_filetype keeps the
-  -- source out of non-SQL buffers; inherit_defaults keeps lsp/path/snippets/buffer.
-  -- `jinja.sql` (dbt models, see dbt.lua) is listed explicitly in case blink
-  -- matches the compound filetype as a whole.
+  -- sources out of non-SQL buffers; inherit_defaults keeps lsp/path/snippets/buffer.
+  -- ClickHouse connections and dbt models (`jinja.sql`, see dbt.lua) use
+  -- lua/blink_sources/clickhouse.lua, every other database uses dadbod's source.
   {
     "saghen/blink.cmp",
     optional = true,
@@ -113,10 +113,17 @@ return {
     opts = function(_, opts)
       opts.sources = opts.sources or {}
       opts.sources.providers = opts.sources.providers or {}
-      opts.sources.providers.dadbod = { name = "Dadbod", module = "vim_dadbod_completion.blink" }
+      opts.sources.providers.clickhouse = { name = "ClickHouse", module = "blink_sources.clickhouse" }
+      opts.sources.providers.dadbod = {
+        name = "Dadbod",
+        module = "vim_dadbod_completion.blink",
+        enabled = function()
+          return vim.tbl_contains(sql_ft, vim.bo.filetype) and not require("blink_sources.clickhouse").is_clickhouse()
+        end,
+      }
       opts.sources.per_filetype = opts.sources.per_filetype or {}
-      for _, ft in ipairs(vim.list_extend({ "jinja.sql" }, sql_ft)) do
-        opts.sources.per_filetype[ft] = { inherit_defaults = true, "dadbod" }
+      for _, ft in ipairs(sql_ft) do
+        opts.sources.per_filetype[ft] = { inherit_defaults = true, "clickhouse", "dadbod" }
       end
     end,
   },
