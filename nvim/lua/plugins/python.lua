@@ -10,7 +10,7 @@ vim.g.lazyvim_python_lsp = "ty"
 
 -- uv workspace root fix: both ty and ruff default to stopping at the nearest
 -- pyproject.toml (the workspace member). Putting uv.lock first makes them climb
--- to the actual workspace root, which also fixes <leader>ff via LazyVim.root().
+-- to the actual workspace root.
 local python_root_markers = { "uv.lock", ".git", "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt" }
 
 return {
